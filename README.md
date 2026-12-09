@@ -4,7 +4,7 @@
 
 A cross-platform, offline-first metadata editor and privacy inspector. Your files stay on your device.
 
-> **Status: early pre-release (v0.1.0-dev).** The web/PWA app is implemented and tested. Desktop (Tauri) and Android hosts are scaffolded and built by CI, but are **not yet verified on real devices**. See [FORMAT_SUPPORT.md](FORMAT_SUPPORT.md) and [continue.md](continue.md) for exact status. Nothing here claims more than the evidence shows.
+> **Status: early pre-release (v0.1.0-dev).** The web/PWA app is implemented and tested. Desktop (Tauri) and Android hosts compile in CI (artifacts produced) but have **never been run on a real device**. See [FORMAT_SUPPORT.md](FORMAT_SUPPORT.md) and [continue.md](continue.md) for exact status. Nothing here claims more than the evidence shows.
 
 ## What works today (web / PWA)
 
