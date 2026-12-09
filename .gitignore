@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+target/
+.gradle/
+*.log
+test-results/
+playwright-report/
+apps/web/dist/
+apps/desktop/src-tauri/gen/
+apps/android/local.properties
+apps/android/**/build/
+*.jks
+*.keystore
+.env*

@@ -1,0 +1,36 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions: { contents: read }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit, integration and fuzz tests
+        run: npm test
+      - name: Security audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Build PWA
+        run: npm run build
+      - name: No unexpected external URLs in build
+        run: node ../../scripts/check-no-external.mjs dist
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (7 viewports, offline, network isolation, a11y)
+        run: npx playwright test
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: playwright-report, path: apps/web/test-results, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: web-dist, path: apps/web/dist }

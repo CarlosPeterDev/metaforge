@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 128" role="img" aria-label="MetaForge (for dark backgrounds)">
+  <title>MetaForge</title>
+  <g>
+    <rect width="128" height="128" rx="28" fill="#2a3f6e"/>
+    <path d="M36 20h38l22 22v54a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V28a8 8 0 0 1 8-8z" fill="#e8eefc"/>
+    <path d="M74 20l22 22H82a8 8 0 0 1-8-8z" fill="#9db4e8"/>
+    <rect x="40" y="56" width="40" height="7" rx="3.5" fill="#14213d"/>
+    <rect x="40" y="70" width="30" height="7" rx="3.5" fill="#3d5a99"/>
+    <rect x="40" y="84" width="20" height="7" rx="3.5" fill="#3d5a99" opacity=".6"/>
+    <path d="M96 62l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#ff9f1c"/>
+    <circle cx="108" cy="54" r="3" fill="#ffd166"/>
+  </g>
+  <text x="148" y="82" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="700" fill="#e8eefc">Meta<tspan fill="#ff9f1c">Forge</tspan></text>
+</svg>

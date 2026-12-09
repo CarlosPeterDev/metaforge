@@ -1,0 +1,56 @@
+name: Release
+on:
+  push: { tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*'] }
+permissions: { contents: write }
+jobs:
+  web:
+    uses: ./.github/workflows/ci.yml
+  desktop:
+    uses: ./.github/workflows/desktop.yml
+  android:
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+  publish:
+    needs: [web, desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: Assemble assets, checksums and manifest
+        run: |
+          set -e
+          V="${GITHUB_REF_NAME}"
+          mkdir -p rel
+          (cd dl/web-dist && zip -qr "../../rel/metaforge-web-$V.zip" .)
+          for d in desktop-linux desktop-windows desktop-macos android; do
+            find "dl/$d" -type f -exec sh -c 'cp "$1" "rel/$(basename "$1")"' _ {} \;
+          done
+          cd rel
+          sha256sum * > SHA256SUMS.txt
+          python3 - <<PY
+          import json,os,hashlib
+          files=[f for f in sorted(os.listdir('.')) if f!='SHA256SUMS.txt' and f!='manifest.json']
+          json.dump({'version':'$V','artifacts':[{'name':f,'bytes':os.path.getsize(f),'sha256':hashlib.sha256(open(f,'rb').read()).hexdigest()} for f in files]},open('manifest.json','w'),indent=2)
+          PY
+          ls -la
+      - name: Create release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V="${GITHUB_REF_NAME}"
+          FLAGS=""
+          case "$V" in *-*) FLAGS="--prerelease --latest=false";; *) FLAGS="--latest";; esac
+          {
+            echo "## MetaForge $V"
+            echo
+            echo "See CHANGELOG.md for features, fixes and security changes, and FORMAT_SUPPORT.md for known limitations."
+            echo
+            echo "### Installation"
+            echo "- Web/PWA: unzip metaforge-web-$V.zip onto any static host, then use the browser's Install option."
+            echo "- Windows/macOS/Linux: use the installer or bundle for your OS. Builds may be unsigned and show OS warnings."
+            echo "- Android: install the APK (unsigned unless signing secrets were configured); the AAB is for store upload."
+            echo
+            echo "### Verification"
+            echo "SHA256SUMS.txt and manifest.json list every artifact's SHA-256."
+          } > notes.md
+          gh release create "$V" rel/* --title "MetaForge $V" --notes-file notes.md $FLAGS
